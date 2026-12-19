@@ -10,7 +10,15 @@ fn proxy_setting_is_applied_to_rest_requests() {
     // Nothing listens on port 1: the request must fail through the proxy, not reach Binance.
     let market: Market = Binance::new_with_config(None, None, &config);
     let err = market.get_price("BTCUSDT").unwrap_err();
-    let text = err.to_string().to_lowercase();
+    // reqwest's Display only shows the request URL, so include the error's sources.
+    let mut text = err.to_string();
+    let mut source = std::error::Error::source(&err);
+    while let Some(cause) = source {
+        text.push(' ');
+        text.push_str(&cause.to_string());
+        source = std::error::Error::source(cause);
+    }
+    let text = text.to_lowercase();
     assert!(
         text.contains("proxy") || text.contains("connect") || text.contains("connection"),
         "{}",

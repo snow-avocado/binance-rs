@@ -288,9 +288,9 @@ fn user_data_stream(
     }
     // Give up after 30 seconds without a message instead of waiting forever
     if let Some((socket, _)) = web_socket.socket.as_mut() {
-        if let tungstenite::stream::MaybeTlsStream::NativeTls(tls) = socket.get_mut() {
+        if let tungstenite::stream::MaybeTlsStream::Rustls(tls) = socket.get_mut() {
             let _ = tls
-                .get_ref()
+                .sock
                 .set_read_timeout(Some(std::time::Duration::from_secs(30)));
         }
     }
