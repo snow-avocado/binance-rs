@@ -305,7 +305,7 @@ impl<'a> WebSockets<'a> {
         )?;
         self.connect_wss(&config.ws_api_endpoint)?;
         if let Some(ref mut socket) = self.socket {
-            socket.0.write_message(Message::Text(request))?;
+            socket.0.write_message(Message::Text(request.into()))?;
             return Ok(());
         }
         bail!("Not connected");
@@ -313,7 +313,7 @@ impl<'a> WebSockets<'a> {
 
     fn connect_wss(&mut self, wss: &str) -> Result<()> {
         let url = Url::parse(wss)?;
-        match connect(url) {
+        match connect(url.as_str()) {
             Ok(answer) => {
                 self.socket = Some(answer);
                 Ok(())
